@@ -1,0 +1,4 @@
+LIBRARY midimap.dll
+EXPORTS
+  DriverProc
+  modMessage

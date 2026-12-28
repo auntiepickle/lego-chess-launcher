@@ -1,0 +1,12 @@
+# never publish the game or anything made from it
+/disc/*
+!/disc/PUT-YOUR-DISC-IMAGE-HERE.txt
+/data/
+/saves/
+*.img
+*.iso
+*.bin
+*.ccd
+*.sub
+*.cue
+*.zip

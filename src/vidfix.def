@@ -1,0 +1,3 @@
+LIBRARY vidfix.dll
+EXPORTS
+  DriverProc
