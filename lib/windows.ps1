@@ -1,6 +1,7 @@
 # LEGO Chess on Windows 10 and 11. Works in Windows PowerShell 5.1, needs no
-# administrator rights, and writes only inside this folder (plus a desktop
-# shortcut, if you ask for one). Started by play.cmd and install.cmd.
+# administrator rights, and writes only inside this folder, plus the game's
+# screen settings in HKCU\Software\LEGO Chess (reset removes them) and a desktop
+# shortcut, if you ask for one. Started by play.cmd and install.cmd.
 param([string]$Do = 'play')
 $ErrorActionPreference = 'Stop'
 $Here  = Split-Path -Parent $PSScriptRoot
@@ -174,6 +175,10 @@ function Invoke-Reset {
     if (Test-GameRuns) { throw 'Close the game first.' }
     if (Test-HdRuns) { & $HdExe stop $Hd | Out-Null }
     if (Test-Path -LiteralPath $Iso) { Dismount-DiskImage -ImagePath $Iso -ErrorAction SilentlyContinue | Out-Null }
+    # The game, hdmode.exe and the renderer keep their screen settings in the registry.
+    $mode = Join-Path $Here 'bin\hdmode.exe'; & $mode off | Out-Null
+    $key = Get-Item -LiteralPath 'HKCU:\Software\LEGO Chess' -ErrorAction SilentlyContinue
+    if ($key -and -not $key.ValueCount -and -not $key.SubKeyCount) { Remove-Item -LiteralPath 'HKCU:\Software\LEGO Chess' }
     Remove-Data; Write-Host 'Removed the installed game. Your saves are still in saves\.'
     if (Test-Path -LiteralPath $Hd) { Write-Host 'The sharper pictures are still in data\hd\.' }
 }

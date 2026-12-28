@@ -130,7 +130,8 @@ static u8 *png_in(const char *p, int *w, int *h) {
 /* ready() is called for each picture as soon as it is there, while the graphics card
  * makes the next ones. worth: share of the whole work, for the progress line. */
 static void upscale(Job *j, int n, double worth, void (*ready)(Job *)) {
-    char in[1200], res[1200], q[1300], exe[1100], models[1100]; int i, x, y, code = 1, over; Child c;
+    char in[1200], res[1200], q[1300], exe[1100], models[1100]; int i, x, y, code = 1, over; Child c; double began, pause;
+    const char *gentle = getenv("LEGOCHESS_HD_PAUSE");      /* rest after each batch, in percent of the time it took */
     char *av[] = { exe, "-i", in, "-o", res, "-m", models, "-n", "realesr-animevideov3", "-s", "4", "-f", "png", "-j", "1:1:2", NULL };
     cat(in, sizeof in, work, "in"); cat(res, sizeof res, work, "out"); cat(models, sizeof models, upscaler, "models");
     cat(exe, sizeof exe, upscaler, SEP == '/' ? "realesrgan-ncnn-vulkan" : "realesrgan-ncnn-vulkan.exe");
@@ -147,6 +148,7 @@ static void upscale(Job *j, int n, double worth, void (*ready)(Job *)) {
         snprintf(q, sizeof q, "%s%c%05d.png", in, SEP, i); if (!spit(q, png, len)) full();
         mz_free(png); free(b);
     }
+    began = seconds();
     if (!start(av, NULL, NULL, &c)) die(1, "cannot start %s", exe);
     for (i = over = 0; i < n;) {
         int W, H; u8 *b = NULL; FILE *f;
@@ -163,6 +165,8 @@ static void upscale(Job *j, int n, double worth, void (*ready)(Job *)) {
     }
     if (!over) finished(c, 1, &code);
     listdir(in, rm_one, in); listdir(res, rm_one, res);
+    pause = gentle ? (seconds() - began) * atof(gentle) / 100 : 0;
+    for (began = seconds(); seconds() - began < pause;) rest();
 }
 
 /* --- keeping the result true to the original ----------------------------------- */

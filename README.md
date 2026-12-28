@@ -45,6 +45,11 @@ from 1998. Your PC can enlarge its own copy of them with
 [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (a 47 MB download). This needs a graphics
 card with Vulkan; the menu shows it only if yours can do it. On a laptop the pictures took about
 25 minutes and 180 MB; the films take hours. You can play meanwhile, and stop and go on later.
+To go easier on the graphics card, set `LEGOCHESS_HD_PAUSE=100` first: it then rests after each batch
+for as long as it worked (50 = half as long).
+
+On Windows the game keeps its screen settings in the registry, under
+`HKEY_CURRENT_USER\Software\LEGO Chess`; `--reset` removes them. Apart from that and a desktop shortcut, the scripts write only in the folder.
 
 ## Two players on a home network
 
