@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
+#include "codec.h"
 
 static int put(HANDLE o, const void *p, DWORD n) {
     DWORD w; const char *c = p;
@@ -23,7 +24,7 @@ int wmain(int argc, wchar_t **argv) {
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     if (argc < 2) return fail("filmdec film.avi [codec.dll]");
     if (argc > 2 && argv[2][0] && argv[2][0] != '-') {
-        HMODULE m = LoadLibraryW(argv[2]); FARPROC p = m ? GetProcAddress(m, "DriverProc") : NULL;
+        CodecProc p = codec_ready(LoadLibraryW(argv[2]));
         if (!p || !ICInstall(ICTYPE_VIDEO, mmioFOURCC('I','V','5','0'), (LPARAM)p, NULL, ICINSTALL_FUNCTION)) return fail("the film codec does not load");
     }
     AVIFileInit();

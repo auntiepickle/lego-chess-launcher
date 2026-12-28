@@ -499,17 +499,18 @@ HRESULT WINAPI DirectPlayEnumerateA(ENUMDP cb, void *ctx)
     return S_OK;
 }
 
+#include "codec.h"
 /* Windows only: the intro films need Intel's Indeo 5 codec, which the disc
  * brings along. If play.ps1 put it beside the game, use it for this program
  * alone; nothing is registered on the computer. */
 static DWORD WINAPI codec(void *mod)
 {
     char p[MAX_PATH], *e; HMODULE m, v; BOOL (WINAPI *install)(DWORD, DWORD, LPARAM, LPSTR, UINT);
-    LRESULT (CALLBACK *proc)(DWORD_PTR, HDRVR, UINT, LPARAM, LPARAM);
+    CodecProc proc;
     GetModuleFileNameA(mod, p, sizeof p - 16); if (!(e = strrchr(p, '\\'))) return 0;
     strcpy(e + 1, "ir50_32.dll");
     if (GetFileAttributesA(p) == INVALID_FILE_ATTRIBUTES) return 0;
-    if ((m = LoadLibraryA(p)) && (proc = (void *)GetProcAddress(m, "DriverProc")) &&
+    if ((m = LoadLibraryA(p)) && (proc = codec_ready(m)) &&
         (v = LoadLibraryA("msvfw32.dll")) && (install = (void *)GetProcAddress(v, "ICInstall")))
         lg("film codec: %d", install(ICTYPE_VIDEO, mmioFOURCC('I','V','5','0'), (LPARAM)proc, NULL, ICINSTALL_FUNCTION));
     else lg("film codec does not load: %lu", (unsigned long)GetLastError());
