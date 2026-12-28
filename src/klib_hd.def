@@ -1,0 +1,3 @@
+LIBRARY KLIB_OpenGL_PlugIn.dll
+EXPORTS
+  KLIB_OpenGL_HookDll

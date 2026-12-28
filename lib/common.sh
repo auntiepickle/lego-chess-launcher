@@ -1,7 +1,7 @@
 # Shared by play.sh and install.sh. Sourced, not run.
 # Everything this makes lives in data/ and saves/ inside this folder.
 
-SETUP_VERSION=3          # raise when the Windows folder must be rebuilt
+SETUP_VERSION=4          # raise when the Windows folder must be rebuilt
 WINE_VER=11.0
 WINE_FILE=wine-$WINE_VER-amd64-wow64.tar.xz
 WINE_URL=https://github.com/Kron4ek/Wine-Builds/releases/download/$WINE_VER/$WINE_FILE
@@ -14,6 +14,8 @@ CD=$DATA/cd
 PREFIX=$DATA/prefix
 GAME_REL='drive_c/LEGO Chess'
 LOG=$DATA/log.txt
+CHOICE=$DATA/graphics.txt   # hd, original or window; Windows reads the same file
+HD=$DATA/hd                # sharper pictures and films; reset keeps them
 
 REAL_HOME=$HOME
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -103,8 +105,13 @@ wine_env() {
     export HOME=$DATA/home XDG_CACHE_HOME=$DATA/home/.cache XDG_CONFIG_HOME=$DATA/home/.config XDG_DATA_HOME=$DATA/home/.local
     export WINEDLLOVERRIDES='mscoree,mshtml,winemenubuilder.exe=;midimap,ir50_32,dplayx=n'
     export WINEDEBUG=${LEGOCHESS_WINEDEBUG:--all}
-    export LEGOCHESS_SF2='C:\soundfont.sf2'
+    export LEGOCHESS_SF2='C:\soundfont.sf2' LEGOCHESS_HD_DIR='C:\hd'
+    case $(graphics) in
+        original) export LEGOCHESS_HD=0 ;;
+        window)   export LEGOCHESS_HD_WINDOW=${LEGOCHESS_HD_WINDOW:-1280x720} ;;
+    esac
 }
+graphics() { local c; c=$(tr -cd a-z 2>/dev/null < "$CHOICE") ; case $c in original|window) echo "$c" ;; *) echo hd ;; esac; }
 wine() { "$WINEDIR/bin/wine" "$@" 9>&-; }
 # Ends Wine for one prefix and tidies the socket folder it keeps in /tmp.
 wine_stop() {
@@ -167,6 +174,13 @@ setup_cd() {
     : > "$CD.new/.ok"; mv "$CD.new" "$CD"
 }
 
+# Our helpers go beside the game; checked at every start, so an update needs no new setup.
+put_helpers() {
+    local f; for f in midimap.dll vidfix.dll dplayx.dll KLIB_OpenGL_PlugIn.dll hdmode.exe; do
+        cmp -s "$HERE/bin/$f" "$1/$f" || cp "$HERE/bin/$f" "$1/$f" || die "Could not copy $f (disk full?)."
+    done
+}
+
 setup_prefix() {
     local new=$PREFIX.new g l t u
     step "Installing the game"
@@ -194,11 +208,12 @@ setup_prefix() {
     mkdir -p "$SAVES"; [ -n "$(ls -A "$SAVES")" ] || cp -a "$g/profiles/." "$SAVES/"
     mkdir -p "$SAVES/saves"
     rm -rf "$g/profiles" "$g/.ok"; ln -s ../../../../saves "$g/profiles"
-    cp "$HERE/bin/midimap.dll" "$HERE/bin/vidfix.dll" "$HERE/bin/dplayx.dll" "$g/"
+    put_helpers "$g"
     # Network play finds the other computer by itself (bin/dplayx.dll), so the
     # menu says "Home network" and does not offer to type an address.
     sed -i -E 's/^(TCP\/IP|IPX|Modem)(\r?)$/Home network\2/; s/^Enter name or IP address of other computer(\r?)$/ \1/' "$g/Text.txt"
     ln -s ../../../lib/GeneralUser-GS.sf2 "$new/drive_c/soundfont.sf2"
+    ln -s ../../hd "$new/drive_c/hd"
 
     cat > "$new/drive_c/setup.reg" <<'REG'
 REGEDIT4
@@ -254,5 +269,5 @@ take_lock() {
     mkdir -p "$DATA" 2>/dev/null || die "Cannot write in this folder: $HERE"
     have flock || die "Missing program: flock (package util-linux)."
     exec 9> "$DATA/lock"
-    flock -n 9 || die "LEGO Chess is already running or being set up from this folder."
+    flock -w 8 9 || die "LEGO Chess is already running or being set up from this folder."
 }

@@ -12,6 +12,8 @@ The first start sets everything up and takes about a minute. After that it start
 straight away and works offline. No administrator rights, no questions. You can copy,
 move or rename the whole folder.
 
+The space bar skips a film.
+
 For a menu with extras, run `./install.sh` (Linux) or `install.cmd` (Windows). It only
 shows what your PC has: app launcher, Omarchy, Steam, or a Windows desktop shortcut.
 
@@ -22,9 +24,27 @@ shows what your PC has: app launcher, Omarchy, Steam, or a Windows desktop short
 | Look for problems | `./play.sh --check` | `play.cmd --check` |
 | Remove the installed game, keep saves | `./play.sh --reset` | `play.cmd --reset` |
 | Get newer scripts (in a `git clone`) | `./play.sh --update` | `play.cmd --update` |
+| Graphics: sharp full screen, original, window | `--hd`, `--original`, `--window` | the same |
+| Make sharper pictures, films (optional) | `--sharper`, `--sharper-films` | the same |
 | The game's video settings | `./play.sh --video` | `play.cmd --video` |
 
 Players and saved games are in `saves/`. The same folder works on both systems.
+
+## Graphics
+
+The game fills the whole screen at its full resolution, widescreen too, with smooth edges.
+The original drew 640x480. The story map keeps its old shape, with bars at the sides.
+To go back to the 1998 look, choose *Graphics* in the menu or start with `--original`; the
+choice is remembered, and `--hd` brings the sharp picture back.
+
+Two faults of the original game are repaired while it runs: a random crash when a match
+starts or ends, and quick mouse clicks that did nothing.
+
+**Sharper pictures and films (optional).** The flat pictures and the films are still small
+from 1998. Your PC can enlarge its own copy of them with
+[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (a 47 MB download). This needs a graphics
+card with Vulkan; the menu shows it only if yours can do it. On a laptop the pictures took about
+25 minutes and 180 MB; the films take hours. You can play meanwhile, and stop and go on later.
 
 ## Two players on a home network
 
@@ -47,11 +67,12 @@ This does not connect to an original, unmodified copy of the game.
   sha256), into `data/`. It needs a 64-bit PC with the usual desktop libraries and
   3.5 GB free during setup.
 - Windows: nothing. It needs 1.5 GB free on an NTFS drive.
+- Only if you ask for sharper pictures: Real-ESRGAN, checked by sha256, into `data/hd/`.
 
 ## How it works
 
-The game's program files are not changed. The game still checks for its CD, and gets
-your image as a CD drive. One data file in the installed copy, `Text.txt`, is edited so
+The game's program files are not changed; widescreen and the two repairs are made in memory
+while it runs. The game still checks for its CD, and gets your image as a CD drive. One data file in the installed copy, `Text.txt`, is edited so
 that the network menu says "Home network" and shows no address line (English version).
 
 | File in `bin/` | What it is for |
@@ -60,6 +81,9 @@ that the network menu says "Home network" and shows no address line (English ver
 | `dplayx.dll` | home-network play, in place of Microsoft DirectPlay; on Windows also loads the disc's own film codec, for the game only |
 | `midimap.dll` | plays the MIDI music (Linux) |
 | `vidfix.dll` | right colours and see-through parts in the small portraits (Linux) |
+| `KLIB_OpenGL_PlugIn.dll` | the renderer (Direct3D 9), widescreen and the two repairs; the game loads it as one of its own plug-ins |
+| `hdmode.exe` | picks the screen mode before each start |
+| `hdmake`, `hdmake.exe`, `filmdec.exe` | make the sharper pictures and films |
 | `lantest.exe` | tests the network without the game: `lantest host` on one PC, `lantest join` on the other (Linux: `tests/lantest.sh`) |
 
 All are built from `src/` by `src/build.sh` with [Zig](https://ziglang.org) 0.17.1.

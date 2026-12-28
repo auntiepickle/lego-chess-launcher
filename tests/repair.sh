@@ -23,7 +23,7 @@ for t in ${KILL_AT:-1 3 5 7 9 11}; do
 done
 run --setup | sed 's/^/      /'
 ok "setup finishes afterwards" [ -f "$F/data/prefix/drive_c/LEGO Chess/Lego Chess.exe" ]
-ok "all 877 files, less those moved" [ "$(find "$F/data/prefix/drive_c/LEGO Chess" -type f | wc -l)" = 877 ]
+ok "all 879 files are there" [ "$(find "$F/data/prefix/drive_c/LEGO Chess" -type f | wc -l)" = 879 ]
 echo keep > "$F/saves/prof9.lcp"; rm "$F/data/prefix/drive_c/LEGO Chess/Lego Chess.exe"
 run --setup >/dev/null
 ok "a deleted game file is put back" [ -f "$F/data/prefix/drive_c/LEGO Chess/Lego Chess.exe" ]
