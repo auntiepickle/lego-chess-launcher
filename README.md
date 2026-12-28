@@ -4,7 +4,7 @@ If you still have the *LEGO Chess* CD, these scripts will install the game and r
 
 You need your own copy. The game is not included here, and the scripts never download it.
 
-I have played it on a Linux laptop. On Windows I have seen setup and the opening films work, and not much more yet.
+I have played it on a Linux laptop. The Windows version is still being tested.
 
 ## Play
 
@@ -16,7 +16,7 @@ The first start takes about a minute. On Linux it also downloads 70 MB. After th
 
 Setup needs 3.5 GB free on Linux and 1.5 GB on Windows.
 
-The space bar skips a film.
+The first film, about 20 seconds, can't be skipped: leave the keys alone until it ends. The space bar skips the others.
 
 For a desktop icon or a menu entry, run `install.cmd` or `./install.sh`. If something goes wrong, run `play.cmd --check` or `./play.sh --check`; it says what it finds and changes nothing.
 
