@@ -4,7 +4,7 @@ If you still have the *LEGO Chess* CD, these scripts will install the game and r
 
 You need your own copy. The game is not included here, and the scripts never download it.
 
-I have played it on a Linux laptop. The Windows version is still being tested.
+I have played it on a Linux laptop. On Windows 10 it installs, starts, shows its films and saves a player; I haven't yet tried every part of the game there.
 
 ## Play
 
