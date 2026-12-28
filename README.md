@@ -44,7 +44,7 @@ starts or ends, and quick mouse clicks that did nothing.
 from 1998. Your PC can enlarge its own copy of them with
 [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (a 47 MB download). This needs a graphics
 card with Vulkan; the menu shows it only if yours can do it. On a laptop the pictures took about
-25 minutes and 180 MB; the films take hours. You can play meanwhile, and stop and go on later.
+25 minutes and 180 MB, the films about 2 hours and 610 MB. You can play meanwhile, and stop and go on later.
 To go easier on the graphics card, set `LEGOCHESS_HD_PAUSE=100` first: it then rests after each batch
 for as long as it worked (50 = half as long).
 
