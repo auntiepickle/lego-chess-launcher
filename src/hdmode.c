@@ -126,6 +126,7 @@ int main(int argc, char **argv) {
     const DWORD set[3] = { 0, 1, 1 };
     Mode m;
 
+    SetProcessDPIAware();       /* real pixels, also with display scaling */
     setvbuf(stdout, 0, _IONBF, 0);
     if (RegCreateKeyExA(HKEY_CURRENT_USER, KEY, 0, 0, 0, KEY_READ | KEY_WRITE, 0, &key, 0) != ERROR_SUCCESS) {
         printf("Screen mode: could not be saved, nothing changed\n");

@@ -807,17 +807,29 @@ static int film_clock(void) {
     *(volatile int *)0x4824cc = 1;
     return 1;
 }
+/* The game plays some films, the very first among them, without reading its messages: a key or a click then makes
+ * Windows call it "not responding" and offer to close it. 0x40bde0 plays every film and hands its own second argument
+ * on, which says whether to read messages and let the space bar skip the film. It now always says yes. */
+static int film_keys(void) {
+    static const BYTE was[15] = { 0x8b, 0x84, 0x24, 0x9c, 0, 0, 0, 0x8b, 0x15, 0x48, 0xe7, 0x51, 0, 0x83, 0xc4 };   /* mov eax,[esp+9c]; ... */
+    static const BYTE yes[7] = { 0xb8, 1, 0, 0, 0, 0x90, 0x90 };                                                   /* mov eax,1 */
+    static const BYTE reads[6] = { 0x8b, 0x44, 0x24, 0x5c, 0x85, 0xc0 };          /* where the film player looks at it */
+    void *at = (void *)0x40bed9; DWORD p;
+    if (memcmp(at, was, 15) || memcmp((void *)0x4482fa, reads, 6) || !VirtualProtect(at, 7, PAGE_EXECUTE_READWRITE, &p)) return 0;
+    memcpy(at, yes, 7); VirtualProtect(at, 7, p, &p); FlushInstructionCache(GetCurrentProcess(), at, 7);
+    return 1;
+}
 /* wide.c compares every byte it expects before it changes anything in the running game. */
 static void change_game(void) {
-    DWORD *call = (DWORD *)0x454d0f, before = 0; int game = 0, clock;
+    DWORD *call = (DWORD *)0x454d0f, before = 0; int game = 0, clock, keys;
     const BYTE *b = (const BYTE *)GetModuleHandleA(NULL);
     if (b == (const BYTE *)0x400000) game = ((const IMAGE_NT_HEADERS *)(b + ((const IMAGE_DOS_HEADER *)b)->e_lfanew))->OptionalHeader.SizeOfImage >= 0xd0000;
     if (!game) return;                              /* hdmode.exe looks in too */
-    before = *call; clock = film_clock(); wide_install(); click_install();
-    say("crash repair: %s; wide view: %s; quick clicks: %s; film clock: %s", *call != before ? "on" : before == 0x466870 - 0x454d13 ? "failed" : "not this version of the game, nothing changed",
+    before = *call; clock = film_clock(); keys = film_keys(); wide_install(); click_install();
+    say("crash repair: %s; wide view: %s; quick clicks: %s; film clock: %s; keys in films: %s", *call != before ? "on" : before == 0x466870 - 0x454d13 ? "failed" : "not this version of the game, nothing changed",
         wide_active() ? "on" : getenv("LEGOCHESS_NOWIDE") ? "switched off" : "not possible, nothing changed",
         click_active() ? "on" : getenv("LEGOCHESS_NOCLICKFIX") ? "switched off" : "not possible, nothing changed",
-        clock ? "on" : "not possible, nothing changed");
+        clock ? "on" : "not possible, nothing changed", keys ? "on" : "not possible, nothing changed");
 }
 static const char *try_out(void) { /* the real thing on a hidden window, so that a failure is seen in time */
     const char *why; IDirect3DSurface9 *bb = NULL;

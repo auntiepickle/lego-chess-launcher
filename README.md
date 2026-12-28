@@ -16,7 +16,7 @@ The first start takes about a minute. On Linux it also downloads 70 MB. After th
 
 Setup needs 3.5 GB free on Linux and 1.5 GB on Windows.
 
-The first film, about 20 seconds, can't be skipped: leave the keys alone until it ends. The space bar skips the others.
+The space bar skips a film.
 
 For a desktop icon or a menu entry, run `install.cmd` or `./install.sh`. If something goes wrong, run `play.cmd --check` or `./play.sh --check`; it says what it finds and changes nothing.
 

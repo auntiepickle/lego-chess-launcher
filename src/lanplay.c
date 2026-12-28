@@ -522,6 +522,8 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, void *x)
     HANDLE t; (void)x;
     if (why == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(h); InitializeCriticalSection(&lock);
+        /* The game loads this DLL before it makes a window, the last moment to tell Windows not to enlarge its picture. */
+        SetProcessDPIAware();
         if ((t = CreateThread(NULL, 0, codec, h, 0, NULL))) CloseHandle(t);   /* runs once loading is done */
     }
     return TRUE;

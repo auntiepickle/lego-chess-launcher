@@ -1,6 +1,6 @@
 # Details
 
-## Four bugs
+## Five bugs
 
 The repairs to the running game are made only where it holds exactly the bytes they expect. They were written for version 2.05.
 
@@ -9,6 +9,8 @@ The repairs to the running game are made only where it holds exactly the bytes t
 **The lost clicks.** The game doesn't listen for mouse clicks. Now and then it asks whether the button is down, and misses any click that falls between two questions. In the hall and in matches it also ignores clicks shorter than an eighth of a second. We note every press as it happens and show it to the game for long enough to be seen. (`src/click.c`)
 
 **The random crash.** When the game builds a scene, it asks for a small block of memory and doesn't clear it. When the scene closes, it frees whatever address it finds in there. If that is old data, the game crashes. We clear the block first. (`src/wide.c`)
+
+**The film that won't listen.** During some films, the first among them, the game doesn't look at its messages. Press a key and Windows decides that the game has hung, and offers to close it. Now it looks during every film, and the space bar skips them all. (`film_keys` in `src/klib_hd.c`)
 
 **The films on Windows.** They need a 1990s Intel codec that comes on the CD. Windows asks the codec to describe itself before opening it, which crashes it, and never tells it to load, so it decodes nothing. We answer the first question ourselves and send the missing message. (`src/codec.h`)
 
