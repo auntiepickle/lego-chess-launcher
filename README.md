@@ -1,100 +1,55 @@
-# LEGO Chess (1998) on today's Linux and Windows
+# LEGO Chess (1998) on Linux and Windows
 
-Scripts and small helpers that install and run the 1998 PC game *LEGO Chess* from
-**your own disc image**. The game is not included and is never downloaded.
+If you still have the *LEGO Chess* CD, these scripts will install the game and run it on 64-bit Linux or on Windows 10 and 11. It fills a widescreen monitor, and two people can play each other over a home network.
 
-## Start
+You need your own copy. The game is not included here, and the scripts never download it.
 
-1. Put the image of your CD (`.zip`, `.img`, `.iso` or `.bin`) in the `disc` folder.
-2. Linux: run `./play.sh`. Windows 10 or 11: double-click `play.cmd`.
+I have played it on a Linux laptop. On Windows I have seen setup and the opening films work, and not much more yet.
 
-The first start sets everything up and takes about a minute. After that it starts
-straight away and works offline. No administrator rights, no questions. You can copy,
-move or rename the whole folder.
+## Play
+
+1. Download this project (the green **Code** button, then **Download ZIP**) and unpack it on your own disk, not on a USB stick.
+2. Make an image of your CD: one file that holds the whole disc. Any CD program that can save an `.iso` should do. Put it in the `disc` folder. An `.img`, a `.bin` or a `.zip` with the image inside works too.
+3. On Windows, double-click `play.cmd`. On Linux, open a terminal in the folder and run `./play.sh`.
+
+The first start takes about a minute. On Linux it also downloads 70 MB. After that the game starts at once and works offline. You don't need an administrator password.
+
+Setup needs 3.5 GB free on Linux and 1.5 GB on Windows.
 
 The space bar skips a film.
 
-For a menu with extras, run `./install.sh` (Linux) or `install.cmd` (Windows). It only
-shows what your PC has: app launcher, Omarchy, Steam, or a Windows desktop shortcut.
+For a desktop icon or a menu entry, run `install.cmd` or `./install.sh`. If something goes wrong, run `play.cmd --check` or `./play.sh --check`; it says what it finds and changes nothing.
 
-| | Linux | Windows |
-|---|---|---|
-| Start | `./play.sh` | `play.cmd` |
-| Only set up | `./play.sh --setup` | `play.cmd --setup` |
-| Look for problems | `./play.sh --check` | `play.cmd --check` |
-| Remove the installed game, keep saves | `./play.sh --reset` | `play.cmd --reset` |
-| Get newer scripts (in a `git clone`) | `./play.sh --update` | `play.cmd --update` |
-| Graphics: sharp full screen, original, window | `--hd`, `--original`, `--window` | the same |
-| Make sharper pictures, films (optional) | `--sharper`, `--sharper-films` | the same |
-| The game's video settings | `./play.sh --video` | `play.cmd --video` |
+Players and saved games are in the `saves` folder. Take it with you if you change computers.
 
-Players and saved games are in `saves/`. The same folder works on both systems.
+## Play each other
 
-## Graphics
+Both computers must be on the same home network, and each needs the game installed this way. One can run Linux and the other Windows.
 
-The game fills the whole screen at its full resolution, widescreen too, with smooth edges.
-The original drew 640x480. The story map keeps its old shape, with bars at the sides.
-To go back to the 1998 look, choose *Graphics* in the menu or start with `--original`; the
-choice is remembered, and `--hd` brings the sharp picture back.
+One player clicks the castle window in the hall and picks *New game for someone else to join*. The other clicks the same window, picks *Join a game started by someone else*, and clicks the first player's name when it appears.
 
-Two faults of the original game are repaired while it runs: a random crash when a match
-starts or ends, and quick mouse clicks that did nothing.
+If the name doesn't appear, check that neither computer is on the guest Wi-Fi. If Windows asks about the network, allow it for private networks. The game uses UDP port 26198. You can't play over the internet.
 
-**Sharper pictures and films (optional).** The flat pictures and the films are still small
-from 1998. Your PC can enlarge its own copy of them with
-[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (a 45 to 47 MB download). This needs a graphics
-card with Vulkan; the menu shows it only if yours can do it. On a laptop the pictures took about
-25 minutes and 180 MB, the films about 2 hours and 610 MB. You can play meanwhile, and stop and go on later.
-To go easier on the graphics card, set `LEGOCHESS_HD_PAUSE=100` first: it then rests after each batch
-for as long as it worked (50 = half as long).
+## The picture
 
-On Windows the game keeps its screen settings in the registry, under
-`HKEY_CURRENT_USER\Software\LEGO Chess`; `--reset` removes them. Apart from that and a desktop shortcut, the scripts write only in the folder.
+The original drew at 640 by 480. This version draws at the full size of your screen. If you miss the old look, start with `--original`; `--hd` brings the new one back.
 
-## Two players on a home network
+The flat pictures and the films are as small as they were in 1998. If your graphics card supports Vulkan, your PC can enlarge its own copies: run the install menu and choose *Graphics*. On a laptop the pictures took 25 minutes and the films two hours. You can play while it works.
 
-One player clicks the **castle window** in the hall and picks *New game for someone else
-to join*. The other clicks the same window, picks *Join a game started by someone else*,
-and clicks the first player's name when it appears. Nobody types an address.
-Linux and Windows can play each other.
+## What it does to your computer
 
-It works only between computers on the same home network: nothing passes a router. The two
-players can send each other text messages in the game; nobody outside the network can.
+The game's program files stay as they came. The wider view and the bug repairs are made in memory each time it starts. The game still checks for its CD; it gets your image as a CD drive.
 
-If the game does not appear: both computers must be on the same network (not a guest
-Wi-Fi, which keeps devices apart). If Windows asks, click **Allow** for private networks;
-between two Windows PCs, at least one has to allow it. The port is UDP 26198.
-This does not connect to an original, unmodified copy of the game.
+Everything stays in this folder, with these exceptions:
 
-## What is downloaded
+- On Windows, the game keeps its screen settings in the registry, under `HKEY_CURRENT_USER\Software\LEGO Chess`. `--reset` removes them.
+- On Linux, Wine puts a few temporary files in `/tmp`.
+- The install menu adds shortcuts if you ask it to: desktop, app launcher, Omarchy or Steam.
 
-- Linux: [Wine 11.0](https://github.com/Kron4ek/Wine-Builds) (about 70 MB, checked by
-  sha256), into `data/`. It needs a 64-bit PC with the usual desktop libraries and
-  3.5 GB free during setup.
-- Windows: nothing. It needs 1.5 GB free on an NTFS drive.
-- Only if you ask for sharper pictures: Real-ESRGAN, checked by sha256, into `data/hd/`.
+It downloads two things, and checks the sha256 of both: [Wine 11.0](https://github.com/Kron4ek/Wine-Builds) on Linux, which runs Windows programs, and [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) if you ask for larger pictures.
 
-## How it works
-
-The game's program files are not changed; widescreen and the two repairs are made in memory
-while it runs. The game still checks for its CD, and gets your image as a CD drive. One data file in the installed copy, `Text.txt`, is edited so
-that the network menu says "Home network" and shows no address line (English version).
-
-| File in `bin/` | What it is for |
-|---|---|
-| `legodisc`, `legodisc.exe` | reads the disc image and unpacks the game from it |
-| `dplayx.dll` | home-network play, in place of Microsoft DirectPlay; on Windows also loads the disc's own film codec, for the game only |
-| `midimap.dll` | plays the MIDI music (Linux) |
-| `vidfix.dll` | right colours and see-through parts in the small portraits (Linux) |
-| `KLIB_OpenGL_PlugIn.dll` | the renderer (Direct3D 9), widescreen and the two repairs; the game loads it as one of its own plug-ins |
-| `hdmode.exe` | picks the screen mode before each start |
-| `hdmake`, `hdmake.exe`, `filmdec.exe` | make the sharper pictures and films |
-| `lantest.exe` | tests the network without the game: `lantest host` on one PC, `lantest join` on the other (Linux: `tests/lantest.sh`) |
-
-All are built from `src/` by `src/build.sh` with [Zig](https://ziglang.org) 0.17.1.
+[docs/details.md](docs/details.md) has the other options, the bugs we found in the game and how they are repaired, and how to build the programs in `bin` yourself.
 
 ## Licences
 
-Our own code is under the MIT licence, see `LICENSE`. Others' work is listed in
-`THIRD-PARTY.md`. LEGO is a trademark of the LEGO Group, which has nothing to do with
-this project.
+Our code is under the MIT licence, in `LICENSE`. Other people's work is listed in `THIRD-PARTY.md`. LEGO is a trademark of the LEGO Group, which has nothing to do with this project.

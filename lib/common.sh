@@ -54,7 +54,7 @@ preflight() {
     for t in tar xz sha256sum find flock stat; do
         have $t || { warn "Missing program: $t (install it with your package manager)."; bad=1; }
     done
-    [ -f "$WINEDIR/.ok" ] || have curl || have wget || { warn "Missing program: curl or wget."; bad=1; }
+    [ -f "$WINEDIR/.ok" ] || [ -f "$DATA/downloads/$WINE_FILE" ] || have curl || have wget || { warn "Missing program: curl or wget."; bad=1; }
     mkdir -p "$DATA" "$SAVES" 2>/dev/null || { warn "Cannot write in this folder: $HERE"; return 1; }
     probe=$DATA/.probe
     rm -f "$probe" "$probe.l"
@@ -146,7 +146,7 @@ fetch() { # url file sha
 
 setup_wine() {
     [ -f "$WINEDIR/.ok" ] && [ -x "$WINEDIR/bin/wine" ] && return 0
-    step "Downloading Wine $WINE_VER (70 MB, once)"
+    sha_ok "$DATA/downloads/$WINE_FILE" "$WINE_SHA" || step "Downloading Wine $WINE_VER (70 MB, once)"
     mkdir -p "$DATA/downloads"
     fetch "$WINE_URL" "$DATA/downloads/$WINE_FILE" "$WINE_SHA"
     step "Unpacking Wine"
