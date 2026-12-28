@@ -796,16 +796,28 @@ static int __cdecl f_film(BYTE *movie, BITMAPINFOHEADER *b, int *r) {
     return 1;
 }
 
+/* The game's film player waits for the time of the next frame. It counts the milliseconds since the computer was
+ * started in a signed 32-bit number, so after 24.8 days its clock stands still and the first film hangs for ever.
+ * 0x4824cc says which clock it uses: 0 = not chosen yet, 1 = GetTickCount, 2 = the counter with the fault. Choosing 1,
+ * which the player has for old computers, avoids that; it only looks at differences, so the clock may also wrap. */
+static int film_clock(void) {
+    static const BYTE ask[9] = { 0xa1, 0xcc, 0x24, 0x48, 0x00, 0x85, 0xc0, 0x75, 0x35 };  /* mov eax,[4824cc]; test eax,eax; jne */
+    static const BYTE tick[6] = { 0xff, 0x15, 0x40, 0x41, 0x47, 0x00 };                   /* call [GetTickCount] */
+    if (memcmp((void *)0x4483c3, ask, 9) || memcmp((void *)0x448423, tick, 6)) return 0;
+    *(volatile int *)0x4824cc = 1;
+    return 1;
+}
 /* wide.c compares every byte it expects before it changes anything in the running game. */
 static void change_game(void) {
-    DWORD *call = (DWORD *)0x454d0f, before = 0; int game = 0;
+    DWORD *call = (DWORD *)0x454d0f, before = 0; int game = 0, clock;
     const BYTE *b = (const BYTE *)GetModuleHandleA(NULL);
     if (b == (const BYTE *)0x400000) game = ((const IMAGE_NT_HEADERS *)(b + ((const IMAGE_DOS_HEADER *)b)->e_lfanew))->OptionalHeader.SizeOfImage >= 0xd0000;
     if (!game) return;                              /* hdmode.exe looks in too */
-    before = *call; wide_install(); click_install();
-    say("crash repair: %s; wide view: %s; quick clicks: %s", *call != before ? "on" : before == 0x466870 - 0x454d13 ? "failed" : "not this version of the game, nothing changed",
+    before = *call; clock = film_clock(); wide_install(); click_install();
+    say("crash repair: %s; wide view: %s; quick clicks: %s; film clock: %s", *call != before ? "on" : before == 0x466870 - 0x454d13 ? "failed" : "not this version of the game, nothing changed",
         wide_active() ? "on" : getenv("LEGOCHESS_NOWIDE") ? "switched off" : "not possible, nothing changed",
-        click_active() ? "on" : getenv("LEGOCHESS_NOCLICKFIX") ? "switched off" : "not possible, nothing changed");
+        click_active() ? "on" : getenv("LEGOCHESS_NOCLICKFIX") ? "switched off" : "not possible, nothing changed",
+        clock ? "on" : "not possible, nothing changed");
 }
 static const char *try_out(void) { /* the real thing on a hidden window, so that a failure is seen in time */
     const char *why; IDirect3DSurface9 *bb = NULL;
