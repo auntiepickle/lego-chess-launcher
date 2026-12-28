@@ -36,7 +36,8 @@ run_game() {
     wine_env; export WINEPREFIX=$PREFIX
     trap 'WINEPREFIX=$PREFIX "$WINEDIR/bin/wineserver" -k 2>/dev/null 9>&-' INT TERM HUP
     cd "$PREFIX/$GAME_REL" || die "The game folder is gone. Run ./play.sh again."
-    wine 'Lego Chess.exe' "$@" >> "$LOG" 2>&1; rc=$?
+    # In the background, so that ending this script ends the game too.
+    wine 'Lego Chess.exe' "$@" >> "$LOG" 2>&1 < /dev/null & wait $!; rc=$?
     cd "$HERE"
     wine_stop "$PREFIX" 5
     return $rc
