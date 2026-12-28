@@ -177,7 +177,7 @@ setup_cd() {
 # Our helpers go beside the game; checked at every start, so an update needs no new setup.
 put_helpers() {
     local f; for f in midimap.dll vidfix.dll dplayx.dll KLIB_OpenGL_PlugIn.dll hdmode.exe; do
-        cmp -s "$HERE/bin/$f" "$1/$f" || cp "$HERE/bin/$f" "$1/$f" || die "Could not copy $f (disk full?)."
+        cmp -s "$HERE/bin/$f" "$1/$f" 2>/dev/null || cp "$HERE/bin/$f" "$1/$f" || die "Could not copy $f (disk full?)."
     done
 }
 
@@ -268,6 +268,8 @@ setup_all() {
 take_lock() {
     mkdir -p "$DATA" 2>/dev/null || die "Cannot write in this folder: $HERE"
     have flock || die "Missing program: flock (package util-linux)."
-    exec 9> "$DATA/lock"
+    # Wine refuses a folder that belongs to someone else.
+    [ -O "$DATA" ] || die "This copy belongs to $(stat -c %U "$DATA"), and only that user can play it. Install or copy LEGO Chess for yourself: $HERE"
+    exec 9> "$DATA/lock" || die "Cannot write in this folder: $DATA"
     flock -w 8 9 || die "LEGO Chess is already running or being set up from this folder."
 }
