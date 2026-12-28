@@ -60,7 +60,7 @@ that the network menu says "Home network" and shows no address line (English ver
 | `dplayx.dll` | home-network play, in place of Microsoft DirectPlay; on Windows also loads the disc's own film codec, for the game only |
 | `midimap.dll` | plays the MIDI music (Linux) |
 | `vidfix.dll` | right colours and see-through parts in the small portraits (Linux) |
-| `lantest.exe` | tests the network without the game: `lantest host` on one PC, `lantest join` on the other |
+| `lantest.exe` | tests the network without the game: `lantest host` on one PC, `lantest join` on the other (Linux: `tests/lantest.sh`) |
 
 All are built from `src/` by `src/build.sh` with [Zig](https://ziglang.org) 0.17.1.
 
